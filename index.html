@@ -13,13 +13,13 @@
    PICTURE: o brasão no topo; depois do login, o próprio boletim com barras por bimestre.
    COLOUR and TYPE: fundo cinza-azulado claro, cartão branco, azul do brasão #23409a, botão quase preto; Inter.
    LAYOUT: uma coluna central de até 560px; aluno, boletim e área do professor trocam dentro do mesmo cartão. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#f1f4f9,#0b1020);--card:light-dark(#ffffff,#141a2e);--ink:light-dark(#111827,#e9edf7);
 --muted:light-dark(#64748b,#9aa6bf);--line:light-dark(#cfd8e6,#2a3350);--soft:light-dark(#eef2f8,#1b2340);
 --blue:light-dark(#23409a,#9db2ff);--btn:light-dark(#111827,#e9edf7);--btnInk:light-dark(#ffffff,#111827);
 --ok:light-dark(#166534,#6ee7a1);--okbg:light-dark(#dcfce7,#11301f);--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fee4e2,#3a1513);
 --warn:light-dark(#92400e,#fbbf6b);--warnbg:light-dark(#fef3c7,#33260c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 main{max-width:620px;margin:0 auto;padding:clamp(24px,6vw,72px) 16px 40px}
@@ -125,6 +125,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- Professor -->
   <section id="vProf" hidden>
+    <form id="fProf" autocomplete="off">
+      <div class="field"><label for="pUser">Usuário</label><input type="text" id="pUser" autocapitalize="off" spellcheck="false" required></div>
+      <div class="field"><label for="pPass">Senha</label><input type="password" id="pPass" class="pw" required>
+        <button type="button" class="eye" id="eye2" aria-label="Mostrar senha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <button class="btn" id="pGo" type="submit">Entrar como professor</button>
+      <p class="msg bad" id="pErr" role="alert"></p>
+    </form>
+    <div id="profMain" hidden>
     <ol class="steps">
       <li>Na planilha de notas, use Arquivo › Baixar › Microsoft Excel (.xlsx).</li>
       <li>Envie o arquivo aqui. Cada aba com a coluna "Aluno" vira uma turma.</li>
@@ -151,6 +159,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="prog" id="prog" hidden><i id="progI"></i></div>
     </div>
     <p class="msg" id="pMsg" role="status"></p>
+    <div class="foot" style="text-align:center"><button class="link" id="pOut" type="button">Sair da área do professor</button></div>
+    </div>
     <div class="foot"><button class="link" id="back" type="button">Voltar para a consulta dos alunos</button></div>
   </section>
 
@@ -403,6 +413,23 @@ $('pub').addEventListener('click',async()=>{
   }catch(err){msg.className='msg bad';msg.textContent=err.message||'Falha ao publicar.'}
   b.disabled=false;
 });
+
+/* ---------- login do professor ---------- */
+const PROF_HASH='6ba0484af880ca60392b7c5933fe6021df7bd7e21a17608ab054d7ddec874ffc',PROF_SALT='ecit-prof-2026';
+const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+function profOpen(on){$('fProf').hidden=on;$('profMain').hidden=!on;if(!on){$('fProf').reset();PARSED=null;$('preview').hidden=true;$('pMsg').textContent=''}}
+$('eye2').addEventListener('click',()=>{const s=$('pPass');const sh=s.type==='password';s.type=sh?'text':'password';$('eye2').setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha')});
+$('fProf').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('pGo');b.disabled=true;$('pErr').textContent='';
+  try{
+    const base=await crypto.subtle.importKey('raw',enc.encode($('pUser').value.trim().toLowerCase()+'|'+$('pPass').value),'PBKDF2',false,['deriveBits']);
+    const h=hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(PROF_SALT),iterations:150000},base,256));
+    if(h===PROF_HASH){sess.set('prof_ok','1');profOpen(true)}else $('pErr').textContent='Usuário ou senha incorretos.';
+  }catch(err){$('pErr').textContent='Não foi possível verificar o login neste navegador.'}
+  b.disabled=false;
+});
+$('pOut').addEventListener('click',()=>{sess.set('prof_ok',null);profOpen(false)});
+profOpen(sess.get('prof_ok')==='1');
 
 route();
 loadData();
