@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notas de Inglês</title>
+<link rel="icon" href="brasao.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sóbrio e acolhedor, como a secretaria da escola.
+   IDEA: um cartão único com o brasão da ECIT, no modelo que o professor enviou.
+   PICTURE: o brasão no topo; depois do login, o próprio boletim com barras por bimestre.
+   COLOUR and TYPE: fundo cinza-azulado claro, cartão branco, azul do brasão #23409a, botão quase preto; Inter.
+   LAYOUT: uma coluna central de até 560px; aluno, boletim e área do professor trocam dentro do mesmo cartão. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f4f9,#0b1020);--card:light-dark(#ffffff,#141a2e);--ink:light-dark(#111827,#e9edf7);
+--muted:light-dark(#64748b,#9aa6bf);--line:light-dark(#cfd8e6,#2a3350);--soft:light-dark(#eef2f8,#1b2340);
+--blue:light-dark(#23409a,#9db2ff);--btn:light-dark(#111827,#e9edf7);--btnInk:light-dark(#ffffff,#111827);
+--ok:light-dark(#166534,#6ee7a1);--okbg:light-dark(#dcfce7,#11301f);--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fee4e2,#3a1513);
+--warn:light-dark(#92400e,#fbbf6b);--warnbg:light-dark(#fef3c7,#33260c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:clamp(24px,6vw,72px) 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(28px,6vw,64px) clamp(20px,6vw,64px) clamp(24px,5vw,44px);box-shadow:0 1px 2px rgb(15 23 42/.04),0 10px 30px rgb(15 23 42/.06)}
+.head{text-align:center}
+.crest{width:clamp(110px,26vw,150px);height:auto;display:block;margin:0 auto 22px}
+.school{color:var(--blue);font-weight:800;font-size:clamp(13px,2.6vw,16px);letter-spacing:.06em;text-transform:uppercase;margin:0}
+h1{font-size:clamp(30px,6vw,36px);line-height:1.1;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 34px;font-size:17px}
+label{display:block;font-weight:500;color:light-dark(#334155,#c7d0e2);margin:0 0 10px;font-size:17px}
+.field{position:relative;margin-bottom:24px}
+input[type=text],input[type=password],input[type=number]{width:100%;font:16px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:64px;padding:0 22px}
+.field input.pw{padding-right:60px}
+input::placeholder{color:light-dark(#94a3b8,#6b7793)}
+input:focus,button:focus-visible,.drop:focus-within{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:1px;border-color:var(--blue)}
+.eye{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border:0;background:none;color:var(--muted);border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.btn{width:100%;min-height:64px;border:0;border-radius:16px;background:var(--btn);color:var(--btnInk);font:600 18px Inter,system-ui,sans-serif;cursor:pointer}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.light{background:var(--soft);color:var(--ink)}
+.msg{min-height:1.5em;margin:14px 0 0;text-align:center;font-weight:500}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.foot{border-top:1px solid var(--line);margin-top:34px;padding-top:26px;text-align:center}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:15px Inter,system-ui,sans-serif;cursor:pointer;padding:8px}
+.who{text-align:center;margin-bottom:26px}
+.who h2{font-size:clamp(22px,4.6vw,28px);line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.who p{margin:0;color:var(--muted)}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) minmax(3.4em,auto);gap:14px;align-items:center;min-height:56px;border-bottom:1px solid var(--line)}
+.row span{color:var(--muted)}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:5px;transform-origin:left;animation:grow .7s ease-out both}
+.row b{font-size:20px;text-align:right;white-space:nowrap}
+.row.miss b{font-size:14px;font-weight:500;color:var(--muted)}
+.result{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 8px}
+.avg small{display:block;color:var(--muted)}
+.avg strong{font-size:clamp(48px,12vw,60px);line-height:1;font-weight:800;color:var(--blue)}
+.tag{font-weight:600;padding:12px 18px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.note{color:var(--muted);font-size:15px;margin:14px 0 22px;text-align:center}
+.drop{display:block;border:2px dashed var(--line);border-radius:16px;padding:26px 18px;text-align:center;cursor:pointer;margin-bottom:22px;color:var(--muted)}
+.drop.on{border-color:var(--blue);background:var(--soft)}
+.drop strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.steps{color:var(--muted);font-size:15px;margin:0 0 22px;padding-left:1.2em}
+.steps li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 18px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 18px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--muted);margin:-8px 0 22px}
+.check input{width:20px;height:20px}
+.prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:16px}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.small{font-size:14px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+[hidden]{display:none!important}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none}}
+@media(max-width:480px){.row{grid-template-columns:6em minmax(0,1fr) minmax(3em,auto);gap:10px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div class="head">
+    <img class="crest" src="brasao.png" alt="Brasão da ECIT Dom Marcelo Pinto Carvalheira" width="150" height="175">
+    <p class="school">ECIT Dom Marcelo Pinto Carvalheira</p>
+    <h1 id="title">Notas de Inglês</h1>
+    <p class="sub" id="subtitle">Consulte seu boletim e situação final</p>
+  </div>
+
+  <!-- Aluno: login -->
+  <section id="vLogin">
+    <form id="fLogin" autocomplete="off">
+      <div class="field">
+        <label for="nome">Nome Completo</label>
+        <input type="text" id="nome" placeholder="Digite seu nome completo" required>
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" class="pw" placeholder="Seu último sobrenome" required>
+        <button type="button" class="eye" id="eye" aria-label="Mostrar senha">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button class="btn" id="go" type="submit">Entrar</button>
+      <p class="msg bad" id="err" role="alert"></p>
+      <noscript><p class="msg bad">O JavaScript está bloqueado neste navegador. Abra o site no Chrome, Edge ou Firefox.</p></noscript>
+    </form>
+  </section>
+
+  <!-- Aluno: boletim -->
+  <section id="vCard" hidden>
+    <div class="who"><h2 id="sNome"></h2><p id="sTurma"></p></div>
+    <div class="rows" id="rows"></div>
+    <div class="result">
+      <div class="avg"><small>Média final</small><strong id="avg"></strong></div>
+      <div class="tag" id="tag"></div>
+    </div>
+    <p class="note" id="note"></p>
+    <button class="btn light" id="out" type="button">Sair</button>
+  </section>
+
+  <!-- Professor -->
+  <section id="vProf" hidden>
+    <ol class="steps">
+      <li>Na planilha de notas, use Arquivo › Baixar › Microsoft Excel (.xlsx).</li>
+      <li>Envie o arquivo aqui. Cada aba com a coluna "Aluno" vira uma turma.</li>
+      <li>Confira o resumo e clique em Publicar. O site se atualiza em 1 ou 2 minutos.</li>
+    </ol>
+    <label class="drop" id="drop" tabindex="-1">
+      <strong id="dropT">Escolher planilha (.xlsx)</strong>
+      <span id="dropS">ou arraste o arquivo para cá</span>
+      <input type="file" id="file" accept=".xlsx">
+    </label>
+    <div id="preview" hidden>
+      <table><thead><tr><th>Turma</th><th class="n">Alunos</th><th class="n">Abaixo da média</th><th class="n">Sem nota</th></tr></thead><tbody id="pBody"></tbody></table>
+      <div class="warnbox" id="pWarn" hidden></div>
+      <div class="two">
+        <div class="field"><label for="min">Média mínima</label><input type="number" id="min" step="0.1" min="0" max="10" value="6"></div>
+        <div class="field"><label for="repo">Repositório no GitHub</label><input type="text" id="repo" placeholder="usuario/repositorio"></div>
+      </div>
+      <div class="field">
+        <label for="token">Chave de acesso do GitHub</label>
+        <input type="password" id="token" class="pw" placeholder="github_pat_…" autocomplete="off">
+      </div>
+      <label class="check"><input type="checkbox" id="remember"> Lembrar a chave neste computador (não marque em computador da escola)</label>
+      <button class="btn" id="pub" type="button">Publicar notas no site</button>
+      <div class="prog" id="prog" hidden><i id="progI"></i></div>
+    </div>
+    <p class="msg" id="pMsg" role="status"></p>
+    <div class="foot"><button class="link" id="back" type="button">Voltar para a consulta dos alunos</button></div>
+  </section>
+
+  <div class="foot" id="footLogin">
+    <p class="small" id="upd"></p>
+    <button class="link" id="toProf" type="button">Área do professor</button>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const fmt=n=>n.toFixed(1).replace('.',',');
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let DATA=null;
+
+/* ---------- criptografia (mesmo esquema na geração e na leitura) ---------- */
+async function idOf(salt,nn){return hex(await crypto.subtle.digest('SHA-256',enc.encode(salt+'|'+nn))).slice(0,20)}
+async function keyOf(salt,iter,id,nn,pw,use){
+  const base=await crypto.subtle.importKey('raw',enc.encode(nn+'|'+pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+id),iterations:iter},base,{name:'AES-GCM',length:256},false,[use]);
+}
+async function unlock(nome,senha){
+  const nn=norm(nome),pw=norm(senha),id=await idOf(DATA.salt,nn),blob=DATA.alunos[id];
+  if(!blob)return null;
+  const raw=unb64(blob),key=await keyOf(DATA.salt,DATA.iter,id,nn,pw,'decrypt');
+  try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))))}catch(e){return null}
+}
+async function seal(salt,iter,rec){
+  const nn=norm(rec.full),last=nn.split(' ').pop(),id=await idOf(salt,nn),key=await keyOf(salt,iter,id,nn,last,'encrypt');
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body={nome:rec.nome,turma:rec.turma,notas:rec.notas};
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(body))));
+  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);
+  return [id,b64(out)];
+}
+
+/* ---------- dados do site ---------- */
+async function loadData(){
+  try{
+    const r=await fetch('notas.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw 0;
+    DATA=await r.json();
+    if(DATA.atualizado){const d=new Date(DATA.atualizado);$('upd').textContent='Notas atualizadas em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.'}
+  }catch(e){
+    $('err').textContent=location.protocol==='file:'?'Aberto direto do computador, o site não lê o arquivo de notas. Ele funciona depois de publicado no GitHub Pages.':'Não foi possível carregar as notas. Tente de novo em alguns minutos.';
+  }
+}
+const okCrypto=!!(window.crypto&&crypto.subtle&&window.TextEncoder);
+
+/* ---------- aluno ---------- */
+$('eye').addEventListener('click',()=>{const s=$('senha');const show=s.type==='password';s.type=show?'text':'password';$('eye').setAttribute('aria-label',show?'Esconder senha':'Mostrar senha')});
+$('fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!okCrypto){$('err').textContent='Este navegador não consegue abrir as notas. Use o Chrome, Edge ou Firefox.';return}
+  if(!DATA){await loadData();if(!DATA)return}
+  const b=$('go');b.disabled=true;b.textContent='Abrindo…';$('err').textContent='';
+  try{const r=await unlock($('nome').value,$('senha').value);
+    if(r)showCard(r);else $('err').textContent='Nome ou senha não conferem. Digite o nome completo, como está na chamada.';
+  }catch(err){$('err').textContent='Não foi possível abrir as notas neste navegador.'}
+  b.disabled=false;b.textContent='Entrar';
+});
+function showCard(r){
+  $('sNome').textContent=r.nome;$('sTurma').textContent=r.turma;
+  const rows=$('rows');rows.textContent='';
+  r.notas.forEach((n,i)=>{
+    const d=document.createElement('div');d.className='row'+(n==null?' miss':'');
+    const s=document.createElement('span');s.textContent=(i+1)+'º bimestre';
+    const bar=document.createElement('div');bar.className='bar';const f=document.createElement('i');
+    f.style.width=(n==null?0:Math.min(10,n)*10)+'%';f.style.animationDelay=(i*.08)+'s';bar.append(f);
+    const v=document.createElement('b');v.textContent=n==null?'sem nota':fmt(n);
+    d.append(s,bar,v);rows.append(d);
+  });
+  const got=r.notas.filter(n=>n!=null),miss=r.notas.length-got.length,min=DATA.min??6;
+  const avg=got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length*10)/10:null;
+  $('avg').textContent=avg==null?'–':fmt(avg);
+  const tag=$('tag'),note=$('note');
+  if(miss){tag.className='tag warn';tag.textContent='Nota pendente';note.textContent='Falta nota em '+miss+(miss>1?' bimestres':' bimestre')+'. A média mostrada considera só as notas lançadas. Procure o professor.'}
+  else if(avg>=min){tag.className='tag';tag.textContent='Aprovado em Inglês';note.textContent='Média mínima: '+fmt(min)+'. O resultado oficial é o do SIAGE.'}
+  else{tag.className='tag bad';tag.textContent='Abaixo da média';note.textContent='Média mínima: '+fmt(min)+'. Procure o professor para saber da recuperação.'}
+  $('vLogin').hidden=true;$('vCard').hidden=false;$('subtitle').textContent='Boletim de 2026';
+}
+$('out').addEventListener('click',()=>{$('vCard').hidden=true;$('vLogin').hidden=false;$('fLogin').reset();$('rows').textContent='';$('subtitle').textContent='Consulte seu boletim e situação final';$('nome').focus()});
+
+/* ---------- navegação professor ---------- */
+function route(){
+  const prof=location.hash==='#professor';
+  $('vProf').hidden=!prof;$('footLogin').hidden=prof;
+  $('vLogin').hidden=prof||!$('vCard').hidden;if(prof)$('vCard').hidden=true;
+  $('title').textContent=prof?'Área do professor':'Notas de Inglês';
+  $('subtitle').textContent=prof?'Atualize as notas do site com a planilha':'Consulte seu boletim e situação final';
+}
+$('toProf').addEventListener('click',()=>{location.hash='professor'});
+$('back').addEventListener('click',()=>{history.replaceState(null,'',location.pathname);route()});
+window.addEventListener('hashchange',route);
+
+/* ---------- leitor de .xlsx (sem bibliotecas externas) ---------- */
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('O arquivo não é uma planilha .xlsx.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<n;k++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    files[name]={method,csize,off};p+=46+nl+xl+cl;
+  }
+  return async name=>{
+    const f=files[name];if(!f)return null;
+    const start=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),data=u8.subarray(start,start+f.csize);
+    if(f.method===0)return new TextDecoder().decode(data);
+    const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new TextDecoder().decode(await new Response(ds).arrayBuffer());
+  };
+}
+const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+const tags=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
+const colIdx=ref=>{let c=0;for(const ch of ref.replace(/\d+/g,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
+async function readXlsx(buf){
+  const get=await unzip(buf);
+  const wb=xml(await get('xl/workbook.xml')),rels=xml(await get('xl/_rels/workbook.xml.rels'));
+  const target={};tags(rels,'Relationship').forEach(r=>target[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const ssx=await get('xl/sharedStrings.xml'),ss=ssx?tags(xml(ssx),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const out=[];
+  for(const s of tags(wb,'sheet')){
+    const rid=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    let t=target[rid];if(!t)continue;t=t.replace(/^\/?(xl\/)?/,'');
+    const d=xml(await get('xl/'+t)||'<x/>'),rows=[];
+    for(const c of tags(d,'c')){
+      const ref=c.getAttribute('r'),r=+ref.replace(/[A-Z]+/,'')-1,ci=colIdx(ref),ty=c.getAttribute('t');
+      const v=tags(c,'v')[0]?.textContent;let val=null;
+      if(ty==='s')val=ss[+v]??null;else if(ty==='inlineStr')val=tags(c,'t').map(x=>x.textContent).join('');
+      else if(ty==='str'||ty==='e')val=v??null;else if(ty==='b')val=v==='1';else if(v!=null)val=+v;
+      (rows[r]??=[])[ci]=val;
+    }
+    out.push({name:s.getAttribute('name'),rows});
+  }
+  return out;
+}
+
+/* ---------- professor: planilha → alunos ---------- */
+const nice=n=>n.toLowerCase().split(' ').map((w,i)=>i&&['de','da','do','das','dos','e'].includes(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const turmaLabel=s=>{const m=s.match(/^(\dª)\s*(?:s[ée]rie\s*)?([A-Z])\s*-\s*(.+)$/i);return m?m[1]+' série '+m[2].toUpperCase()+' · '+m[3].trim():s};
+const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?Math.round(v*10)/10:null;const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?Math.round(x*10)/10:null};
+let PARSED=null;
+function parseBook(sheets){
+  let min=null;const list=[],seen=new Map(),warns=[],summary=[];
+  for(const sh of sheets){
+    const head=(sh.rows[0]||[]).map(h=>norm(h??''));
+    if(/^RESUMO/.test(norm(sh.name))){const r1=sh.rows[0]||[];if(typeof r1[1]==='number')min=r1[1];continue}
+    const iA=head.indexOf('ALUNO');if(iA<0)continue;
+    const iB=[1,2,3,4].map(k=>head.findIndex(h=>h.startsWith(k+'º BIM')||h.startsWith(k+'O BIM')||h.startsWith(k+' BIM')));
+    if(iB.some(i=>i<0)){warns.push('A aba "'+sh.name+'" não tem as colunas dos 4 bimestres e ficou de fora.');continue}
+    const iS=head.findIndex(h=>h.startsWith('SITUACAO'));
+    const t={turma:turmaLabel(sh.name),n:0,below:0,miss:0};
+    for(const row of sh.rows.slice(1)){
+      if(!row)continue;const name=String(row[iA]??'').trim();if(!name)continue;
+      const sit=iS>=0?norm(row[iS]??''):'';if(sit&&sit!=='CURSANDO')continue;
+      const notas=iB.map(i=>num(row[i]));const nn=norm(name);
+      if(seen.has(nn)){warns.push(name+' aparece em '+seen.get(nn)+' e em '+t.turma+'; ficou só a primeira.');continue}
+      seen.set(nn,t.turma);list.push({full:name,nome:nice(name),turma:t.turma,notas});
+      t.n++;const got=notas.filter(x=>x!=null);if(got.length<4)t.miss++;
+      t.avg=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;t._avgs=(t._avgs||[]).concat(t.avg);
+    }
+    summary.push(t);
+  }
+  return {list,warns,summary,min};
+}
+function renderPreview(){
+  const min=num($('min').value)??6;
+  $('pBody').textContent='';
+  for(const t of PARSED.summary){
+    const below=(t._avgs||[]).filter(a=>a!=null&&Math.round(a*10)/10<min).length;
+    const tr=document.createElement('tr');
+    [t.turma,t.n,below,t.miss].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.append(td)});
+    $('pBody').append(tr);
+  }
+  const tr=document.createElement('tr');const td=document.createElement('td');td.textContent='Total';td.style.fontWeight=600;
+  const tn=document.createElement('td');tn.className='n';tn.style.fontWeight=600;tn.textContent=PARSED.list.length;
+  tr.append(td,tn,document.createElement('td'),document.createElement('td'));$('pBody').append(tr);
+}
+async function takeFile(f){
+  $('pMsg').className='msg';$('pMsg').textContent='';$('preview').hidden=true;
+  if(!f)return;
+  if(!/\.xlsx$/i.test(f.name)){$('pMsg').className='msg bad';$('pMsg').textContent='Envie a planilha no formato .xlsx.';return}
+  try{
+    PARSED=parseBook(await readXlsx(await f.arrayBuffer()));
+    if(!PARSED.list.length)throw new Error('Não encontrei nenhuma aba com a coluna "Aluno" e as notas dos bimestres.');
+    $('dropT').textContent=f.name;$('dropS').textContent=PARSED.list.length+' alunos em '+PARSED.summary.length+' turmas. Clique para trocar o arquivo.';
+    if(PARSED.min!=null)$('min').value=PARSED.min;
+    $('pWarn').hidden=!PARSED.warns.length;$('pWarn').textContent=PARSED.warns.join(' ');
+    renderPreview();$('preview').hidden=false;
+  }catch(err){$('pMsg').className='msg bad';$('pMsg').textContent=err.message||'Não consegui ler esta planilha.'}
+}
+$('file').addEventListener('change',e=>takeFile(e.target.files[0]));
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
+$('min').addEventListener('input',()=>PARSED&&renderPreview());
+
+/* ---------- professor: publicar no GitHub ---------- */
+(function guessRepo(){
+  const saved=store.get('notas_repo');if(saved){$('repo').value=saved;return}
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return;
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  $('repo').value=m[1]+'/'+(seg&&!/\.html?$/.test(seg)?seg:m[1]+'.github.io');
+})();
+const savedTok=store.get('notas_token');if(savedTok){$('token').value=savedTok;$('remember').checked=true}
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com'+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+$('token').value.trim(),...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401)throw new Error('A chave do GitHub não foi aceita. Confira se copiou inteira e se não expirou.');
+  if(r.status===403)throw new Error('A chave não tem permissão de escrita neste repositório (Contents: Read and write).');
+  return r;
+}
+$('pub').addEventListener('click',async()=>{
+  const repo=$('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('token').value.trim(),min=num($('min').value);
+  const msg=$('pMsg');msg.className='msg';
+  if(!PARSED)return;
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){msg.className='msg bad';msg.textContent='Informe o repositório no formato usuario/repositorio.';return}
+  if(!tok){msg.className='msg bad';msg.textContent='Cole a chave de acesso do GitHub.';return}
+  if(min==null){msg.className='msg bad';msg.textContent='Informe a média mínima.';return}
+  store.set('notas_repo',repo);store.set('notas_token',$('remember').checked?tok:null);
+  const b=$('pub');b.disabled=true;$('prog').hidden=false;$('progI').style.width='0';
+  try{
+    msg.textContent='Protegendo as notas de cada aluno…';
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16))),iter=60000,alunos={};let done=0;
+    const list=PARSED.list;
+    for(let i=0;i<list.length;i+=8){
+      const part=await Promise.all(list.slice(i,i+8).map(r=>seal(salt,iter,r)));
+      part.forEach(([id,blob])=>alunos[id]=blob);done+=part.length;$('progI').style.width=(done/list.length*90)+'%';
+    }
+    const json=JSON.stringify({versao:1,salt,iter,min,atualizado:new Date().toISOString(),total:list.length,alunos});
+    msg.textContent='Enviando para o GitHub…';
+    const info=await gh('/repos/'+repo);
+    if(info.status===404)throw new Error('Repositório não encontrado: '+repo+'.');
+    const branch=(await info.json()).default_branch||'main';
+    const cur=await gh('/repos/'+repo+'/contents/notas.json?ref='+encodeURIComponent(branch));
+    const sha=cur.ok?(await cur.json()).sha:undefined;
+    const put=await gh('/repos/'+repo+'/contents/notas.json',{method:'PUT',body:JSON.stringify({message:'Atualiza notas ('+list.length+' alunos)',content:b64(enc.encode(json)),branch,...(sha?{sha}:{})})});
+    if(!put.ok){const j=await put.json().catch(()=>({}));throw new Error('O GitHub recusou o envio: '+(j.message||put.status)+'.')}
+    $('progI').style.width='100%';
+    msg.className='msg ok';msg.textContent='Pronto: '+list.length+' alunos publicados. O site mostra as notas novas em 1 ou 2 minutos.';
+  }catch(err){msg.className='msg bad';msg.textContent=err.message||'Falha ao publicar.'}
+  b.disabled=false;
+});
+
+route();
+loadData();
+}
+</script>
+</body>
+</html>
